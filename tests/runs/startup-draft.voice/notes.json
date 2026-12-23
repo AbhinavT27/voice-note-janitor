@@ -1,0 +1,410 @@
+{
+ "title": "StudyDock startup ramble",
+ "source": "note.txt",
+ "now": "2027-01-11",
+ "now_label": "Mon Jan 11 2027",
+ "speakers": [],
+ "multi_speaker": false,
+ "me": null,
+ "stats": {
+  "words_in": 266,
+  "words_out": 242,
+  "fillers_removed": {
+   "basically": 1,
+   "like": 5,
+   "um/uh": 2,
+   "you know": 1
+  },
+  "repeats_removed": 0,
+  "length": null,
+  "clauses": 16
+ },
+ "clean": "Idea for the app it's like a study buddy finder but for your exact class section not just the class because the big lectures have about 300 people and nobody talks. You open it and it shows who in your section wants to study before the midterm. The working name is StudyDock because Huddle is already an app I think. I need to make a landing page with a waitlist by next Friday. I should talk to about five students this week to see if they'd actually use it, real conversations not a survey. Remind me to look up if the campus course API is public because if it's not I have to type the sections in by hand which is like a nightmare. I'm gonna spend zero bucks on ads until the beta works. What if it also matched people by how they study, flashcards people versus practice problem people. How do I even get the class schedules without the API? Do I charge for it or is it free for students and the clubs pay? I don't know. Ask Professor Okafor if I can demo it in her class after the midterm. I gotta set up the domain tonight before someone takes it. I really should talk to students this week I keep putting that off. Maybe we could partner with the tutoring center so they push it to people. Final thing the first version is iPhone only, Android later.",
+ "clauses": [
+  {
+   "id": "c1",
+   "ts": null,
+   "speaker": null,
+   "kind": "idea",
+   "text": "idea for the app it's like a study buddy finder but for your exact class section not just the class because the big lectures have about 300 people and nobody talks"
+  },
+  {
+   "id": "c2",
+   "ts": null,
+   "speaker": null,
+   "kind": "note",
+   "text": "you open it and it shows who in your section wants to study before the midterm"
+  },
+  {
+   "id": "c3",
+   "ts": null,
+   "speaker": null,
+   "kind": "note",
+   "text": "The working name is StudyDock because Huddle is already an app I think"
+  },
+  {
+   "id": "c4",
+   "ts": null,
+   "speaker": null,
+   "kind": "task",
+   "text": "I need to make a landing page with a waitlist by next Friday"
+  },
+  {
+   "id": "c5",
+   "ts": null,
+   "speaker": null,
+   "kind": "task",
+   "text": "I should talk to about five students this week to see if they'd actually use it, real conversations not a survey"
+  },
+  {
+   "id": "c6",
+   "ts": null,
+   "speaker": null,
+   "kind": "task",
+   "text": "remind me to look up if the campus course API is public because if it's not I have to type the sections in by hand which is like a nightmare"
+  },
+  {
+   "id": "c7",
+   "ts": null,
+   "speaker": null,
+   "kind": "task",
+   "text": "I'm gonna spend zero bucks on ads until the beta works"
+  },
+  {
+   "id": "c8",
+   "ts": null,
+   "speaker": null,
+   "kind": "idea",
+   "text": "What if it also matched people by how they study, flashcards people versus practice problem people"
+  },
+  {
+   "id": "c9",
+   "ts": null,
+   "speaker": null,
+   "kind": "question",
+   "text": "How do I even get the class schedules without the API"
+  },
+  {
+   "id": "c10",
+   "ts": null,
+   "speaker": null,
+   "kind": "question",
+   "text": "Do I charge for it or is it free for students and the clubs pay"
+  },
+  {
+   "id": "c11",
+   "ts": null,
+   "speaker": null,
+   "kind": "note",
+   "text": "I don't know"
+  },
+  {
+   "id": "c12",
+   "ts": null,
+   "speaker": null,
+   "kind": "task",
+   "text": "ask Professor Okafor if I can demo it in her class after the midterm"
+  },
+  {
+   "id": "c13",
+   "ts": null,
+   "speaker": null,
+   "kind": "task",
+   "text": "I gotta set up the domain tonight before someone takes it"
+  },
+  {
+   "id": "c14",
+   "ts": null,
+   "speaker": null,
+   "kind": "task",
+   "text": "I really should talk to students this week I keep putting that off"
+  },
+  {
+   "id": "c15",
+   "ts": null,
+   "speaker": null,
+   "kind": "idea",
+   "text": "Maybe we could partner with the tutoring center so they push it to people"
+  },
+  {
+   "id": "c16",
+   "ts": null,
+   "speaker": null,
+   "kind": "decision",
+   "text": "final thing the first version is iPhone only, Android later"
+  }
+ ],
+ "tasks": [
+  {
+   "quote": "I need to make a landing page with a waitlist by next Friday",
+   "ts": null,
+   "speaker": null,
+   "clause": "c4",
+   "task": "make a landing page with a waitlist by next Friday",
+   "owner": "you",
+   "assigned_by": null,
+   "due": "2027-01-22",
+   "due_label": "Fri Jan 22",
+   "due_said": "by next Friday",
+   "due_note": "'next friday' can mean two different days",
+   "due_ambiguous": true,
+   "id": "t1",
+   "duplicate_of": null,
+   "mine": true
+  },
+  {
+   "quote": "I should talk to about five students this week to see if they'd actually use it, real conversations not a survey",
+   "ts": null,
+   "speaker": null,
+   "clause": "c5",
+   "task": "talk to about five students this week to see if they'd actually use it, real conversations",
+   "owner": "you",
+   "assigned_by": null,
+   "trimmed": true,
+   "due": "2027-01-17",
+   "due_label": "Sun Jan 17",
+   "due_said": "this week",
+   "due_note": "read as 'by the end of this week'",
+   "due_ambiguous": false,
+   "id": "t2",
+   "duplicate_of": null,
+   "also_said": [
+    {
+     "ts": null,
+     "quote": "I really should talk to students this week I keep putting that off"
+    }
+   ],
+   "mine": true
+  },
+  {
+   "quote": "remind me to look up if the campus course API is public because if it's not I have to type the sections in by hand which is like a nightmare",
+   "ts": null,
+   "speaker": null,
+   "clause": "c6",
+   "task": "look up if the campus course API is public",
+   "owner": "you",
+   "assigned_by": null,
+   "id": "t3",
+   "duplicate_of": null,
+   "mine": true
+  },
+  {
+   "quote": "I'm gonna spend zero bucks on ads until the beta works",
+   "ts": null,
+   "speaker": null,
+   "clause": "c7",
+   "task": "spend zero bucks on ads until the beta works",
+   "owner": "you",
+   "assigned_by": null,
+   "id": "t4",
+   "duplicate_of": null,
+   "mine": true
+  },
+  {
+   "quote": "ask Professor Okafor if I can demo it in her class after the midterm",
+   "ts": null,
+   "speaker": null,
+   "clause": "c12",
+   "task": "ask Professor Okafor if I can demo it in her class after the midterm",
+   "owner": "you",
+   "assigned_by": null,
+   "id": "t5",
+   "duplicate_of": null,
+   "mine": true
+  },
+  {
+   "quote": "I gotta set up the domain tonight before someone takes it",
+   "ts": null,
+   "speaker": null,
+   "clause": "c13",
+   "task": "set up the domain tonight before someone takes it",
+   "owner": "you",
+   "assigned_by": null,
+   "due": "2027-01-11",
+   "due_label": "Mon Jan 11",
+   "due_said": "tonight",
+   "id": "t6",
+   "duplicate_of": null,
+   "mine": true
+  },
+  {
+   "quote": "I really should talk to students this week I keep putting that off",
+   "ts": null,
+   "speaker": null,
+   "clause": "c14",
+   "task": "talk to students this week",
+   "owner": "you",
+   "assigned_by": null,
+   "due": "2027-01-17",
+   "due_label": "Sun Jan 17",
+   "due_said": "this week",
+   "due_note": "read as 'by the end of this week'",
+   "due_ambiguous": false,
+   "id": "t7",
+   "duplicate_of": "t2",
+   "mine": true
+  }
+ ],
+ "decisions": [
+  {
+   "quote": "final thing the first version is iPhone only, Android later",
+   "ts": null,
+   "speaker": null,
+   "clause": "c16",
+   "decision": "final thing the first version is iPhone only, Android later",
+   "superseded": false,
+   "id": "d1"
+  }
+ ],
+ "questions": [
+  {
+   "quote": "How do I even get the class schedules without the API",
+   "ts": null,
+   "speaker": null,
+   "clause": "c9",
+   "question": "How do I even get the class schedules without the API?",
+   "id": "q1"
+  },
+  {
+   "quote": "Do I charge for it or is it free for students and the clubs pay",
+   "ts": null,
+   "speaker": null,
+   "clause": "c10",
+   "question": "Do I charge for it or is it free for students and the clubs pay?",
+   "id": "q2"
+  }
+ ],
+ "ideas": [
+  {
+   "quote": "idea for the app it's like a study buddy finder but for your exact class section not just the class because the big lectures have about 300 people and nobody talks",
+   "ts": null,
+   "speaker": null,
+   "clause": "c1",
+   "idea": "idea for the app it's like a study buddy finder but for your exact class section not just the class because the big lectures have about 300 people and nobody talks",
+   "id": "i1"
+  },
+  {
+   "quote": "What if it also matched people by how they study, flashcards people versus practice problem people",
+   "ts": null,
+   "speaker": null,
+   "clause": "c8",
+   "idea": "What if it also matched people by how they study, flashcards people versus practice problem people",
+   "id": "i2"
+  },
+  {
+   "quote": "Maybe we could partner with the tutoring center so they push it to people",
+   "ts": null,
+   "speaker": null,
+   "clause": "c15",
+   "idea": "Maybe we could partner with the tutoring center so they push it to people",
+   "id": "i3"
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "name",
+   "old": "Huddle",
+   "new": "StudyDock",
+   "marker": "actually no",
+   "said": "The working name is Huddle actually no make it StudyDock because Huddle is already an app I think",
+   "ts": null,
+   "speaker": null,
+   "id": "x1"
+  },
+  {
+   "kind": "money",
+   "old": "200 bucks",
+   "new": "zero bucks",
+   "old_value": "200",
+   "new_value": "0",
+   "marker": "no actually",
+   "said": "I'm gonna spend about 200 bucks on ads no actually zero until the beta works",
+   "ts": null,
+   "speaker": null,
+   "id": "x2"
+  }
+ ],
+ "people": [
+  {
+   "name": "Professor Okafor",
+   "mentions": 1,
+   "person": true,
+   "first_ts": null
+  }
+ ],
+ "other_names": [
+  {
+   "name": "StudyDock",
+   "mentions": 1,
+   "person": false,
+   "first_ts": null
+  },
+  {
+   "name": "Huddle",
+   "mentions": 1,
+   "person": false,
+   "first_ts": null
+  }
+ ],
+ "numbers": [
+  {
+   "kind": "count",
+   "text": "300 people",
+   "ts": null,
+   "clause": "c1",
+   "value": "300"
+  },
+  {
+   "kind": "date",
+   "text": "next Friday",
+   "ts": null,
+   "clause": "c4",
+   "date": "2027-01-22",
+   "label": "Fri Jan 22"
+  },
+  {
+   "kind": "count",
+   "text": "five students",
+   "ts": null,
+   "clause": "c5",
+   "value": "5"
+  },
+  {
+   "kind": "date",
+   "text": "this week",
+   "ts": null,
+   "clause": "c5",
+   "date": "2027-01-17",
+   "label": "Sun Jan 17"
+  },
+  {
+   "kind": "money",
+   "text": "zero bucks",
+   "ts": null,
+   "clause": "c7",
+   "value": "0"
+  },
+  {
+   "kind": "date",
+   "text": "tonight",
+   "ts": null,
+   "clause": "c13",
+   "date": "2027-01-11",
+   "label": "Mon Jan 11"
+  },
+  {
+   "kind": "date",
+   "text": "this week",
+   "ts": null,
+   "clause": "c14",
+   "date": "2027-01-17",
+   "label": "Sun Jan 17"
+  }
+ ],
+ "dictated_messages": [],
+ "sensitive": [],
+ "warnings": [
+  "no timestamps in the transcript; items point to their quote only",
+  "t1: 'next friday' can mean two different days; read as Fri Jan 22"
+ ]
+}

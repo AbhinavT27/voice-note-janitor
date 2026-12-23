@@ -1,0 +1,447 @@
+{
+ "title": "roommate call",
+ "source": "note.txt",
+ "now": "2027-01-11",
+ "now_label": "Mon Jan 11 2027",
+ "speakers": [
+  "Speaker 1",
+  "Speaker 2"
+ ],
+ "multi_speaker": true,
+ "me": "Speaker 1",
+ "stats": {
+  "words_in": 202,
+  "words_out": 180,
+  "fillers_removed": {
+   "like": 1,
+   "um/uh": 2
+  },
+  "repeats_removed": 0,
+  "length": "1:21",
+  "clauses": 18
+ },
+ "clean": "[0:03] Speaker 1: Three things the heater, the internet bill, and trash because it's been sitting there for a week.\n[0:11] Speaker 2: The heater is so bad.\n[0:14] Speaker 1: Can you email the landlord about the heater and say it's been broken since Sunday and we need someone to come out this week.\n[0:22] Speaker 2: I'll do it tonight.\n[0:26] Speaker 1: The internet bill was 60 so 30 each.\n[0:31] Speaker 2: No it was 66 with the late fee so 33 each. You still need to pay me back for it by Friday.\n[0:39] Speaker 1: I'll send it tomorrow.\n[0:43] Speaker 2: I can't do trash Thursday I have a dentist thing.\n[0:48] Speaker 1: That's fine I'll take trash this week.\n[0:52] Speaker 2: It's trash on Tuesdays and we switch every week.\n[0:58] Speaker 1: Should we get a cleaning schedule for the bathroom too or is that overkill?\n[1:04] Speaker 2: My sister's behind on her rent again so I might be tight this month, can we not buy anything new right now.\n[1:12] Speaker 1: Of course no worries.\n[1:15] Speaker 2: What if we just put a whiteboard on the fridge for chores, I have an old one.\n[1:21] Speaker 1: Let's do the whiteboard. Can you bring it. I'll write the first week.",
+ "clauses": [
+  {
+   "id": "c1",
+   "ts": "0:03",
+   "speaker": "Speaker 1",
+   "kind": "note",
+   "text": "three things the heater, the internet bill, and trash because it's been sitting there for a week"
+  },
+  {
+   "id": "c2",
+   "ts": "0:11",
+   "speaker": "Speaker 2",
+   "kind": "note",
+   "text": "the heater is so bad"
+  },
+  {
+   "id": "c3",
+   "ts": "0:14",
+   "speaker": "Speaker 1",
+   "kind": "task",
+   "text": "can you email the landlord about the heater and say it's been broken since Sunday and we need someone to come out this week"
+  },
+  {
+   "id": "c4",
+   "ts": "0:22",
+   "speaker": "Speaker 2",
+   "kind": "confirmation",
+   "text": "I'll do it tonight"
+  },
+  {
+   "id": "c5",
+   "ts": "0:26",
+   "speaker": "Speaker 1",
+   "kind": "note",
+   "text": "the internet bill was 60 so 30 each",
+   "superseded": [
+    {
+     "old": "60",
+     "new": "66",
+     "by": "c6"
+    },
+    {
+     "old": "30 each",
+     "new": "33 each",
+     "by": "c6"
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "ts": "0:31",
+   "speaker": "Speaker 2",
+   "kind": "note",
+   "text": "no it was 66 with the late fee so 33 each"
+  },
+  {
+   "id": "c7",
+   "ts": "0:31",
+   "speaker": "Speaker 2",
+   "kind": "task",
+   "text": "you still need to pay me back for it by Friday"
+  },
+  {
+   "id": "c8",
+   "ts": "0:39",
+   "speaker": "Speaker 1",
+   "kind": "confirmation",
+   "text": "I'll send it tomorrow"
+  },
+  {
+   "id": "c9",
+   "ts": "0:43",
+   "speaker": "Speaker 2",
+   "kind": "note",
+   "text": "I can't do trash Thursday I have a dentist thing"
+  },
+  {
+   "id": "c10",
+   "ts": "0:48",
+   "speaker": "Speaker 1",
+   "kind": "task",
+   "text": "that's fine I'll take trash this week"
+  },
+  {
+   "id": "c11",
+   "ts": "0:52",
+   "speaker": "Speaker 2",
+   "kind": "decision",
+   "text": "it's trash on Tuesdays and we switch every week"
+  },
+  {
+   "id": "c12",
+   "ts": "0:58",
+   "speaker": "Speaker 1",
+   "kind": "question",
+   "text": "should we get a cleaning schedule for the bathroom too or is that overkill"
+  },
+  {
+   "id": "c13",
+   "ts": "1:04",
+   "speaker": "Speaker 2",
+   "kind": "note",
+   "text": "my sister's behind on her rent again so I might be tight this month, can we not buy anything new right now"
+  },
+  {
+   "id": "c14",
+   "ts": "1:12",
+   "speaker": "Speaker 1",
+   "kind": "note",
+   "text": "of course no worries"
+  },
+  {
+   "id": "c15",
+   "ts": "1:15",
+   "speaker": "Speaker 2",
+   "kind": "idea",
+   "text": "what if we just put a whiteboard on the fridge for chores, I have an old one"
+  },
+  {
+   "id": "c16",
+   "ts": "1:21",
+   "speaker": "Speaker 1",
+   "kind": "decision",
+   "text": "let's do the whiteboard"
+  },
+  {
+   "id": "c17",
+   "ts": "1:21",
+   "speaker": "Speaker 1",
+   "kind": "task",
+   "text": "can you bring it"
+  },
+  {
+   "id": "c18",
+   "ts": "1:21",
+   "speaker": "Speaker 1",
+   "kind": "task",
+   "text": "I'll write the first week"
+  }
+ ],
+ "tasks": [
+  {
+   "quote": "can you email the landlord about the heater and say it's been broken since Sunday and we need someone to come out this week",
+   "ts": "0:14",
+   "speaker": "Speaker 1",
+   "clause": "c3",
+   "task": "email the landlord about the heater",
+   "owner": "Speaker 2",
+   "assigned_by": "Speaker 1",
+   "due": "2027-01-11",
+   "due_label": "Mon Jan 11",
+   "due_said": "tonight",
+   "confirmed_by": [
+    {
+     "speaker": "Speaker 2",
+     "quote": "I'll do it tonight",
+     "ts": "0:22"
+    }
+   ],
+   "due_changed": "this week -> tonight",
+   "due_from": "I'll do it tonight",
+   "id": "t1",
+   "duplicate_of": null,
+   "mine": false
+  },
+  {
+   "quote": "you still need to pay me back for it by Friday",
+   "ts": "0:31",
+   "speaker": "Speaker 2",
+   "clause": "c7",
+   "task": "pay Speaker 2 back for it by Friday",
+   "owner": "Speaker 1",
+   "assigned_by": "Speaker 2",
+   "due": "2027-01-12",
+   "due_label": "Tue Jan 12",
+   "due_said": "tomorrow",
+   "confirmed_by": [
+    {
+     "speaker": "Speaker 1",
+     "quote": "I'll send it tomorrow",
+     "ts": "0:39"
+    }
+   ],
+   "due_changed": "by Friday -> tomorrow",
+   "due_from": "I'll send it tomorrow",
+   "id": "t2",
+   "duplicate_of": null,
+   "mine": true
+  },
+  {
+   "quote": "that's fine I'll take trash this week",
+   "ts": "0:48",
+   "speaker": "Speaker 1",
+   "clause": "c10",
+   "task": "take trash this week",
+   "owner": "Speaker 1",
+   "assigned_by": null,
+   "due": "2027-01-17",
+   "due_label": "Sun Jan 17",
+   "due_said": "this week",
+   "due_note": "read as 'by the end of this week'",
+   "due_ambiguous": false,
+   "id": "t3",
+   "duplicate_of": null,
+   "mine": true
+  },
+  {
+   "quote": "can you bring it",
+   "ts": "1:21",
+   "speaker": "Speaker 1",
+   "clause": "c17",
+   "task": "bring it",
+   "owner": "Speaker 2",
+   "assigned_by": "Speaker 1",
+   "context": "let's do the whiteboard",
+   "id": "t4",
+   "duplicate_of": null,
+   "mine": false
+  },
+  {
+   "quote": "I'll write the first week",
+   "ts": "1:21",
+   "speaker": "Speaker 1",
+   "clause": "c18",
+   "task": "write the first week",
+   "owner": "Speaker 1",
+   "assigned_by": null,
+   "id": "t5",
+   "duplicate_of": null,
+   "mine": true
+  }
+ ],
+ "decisions": [
+  {
+   "quote": "it's trash on Tuesdays and we switch every week",
+   "ts": "0:52",
+   "speaker": "Speaker 2",
+   "clause": "c11",
+   "decision": "it's trash on Tuesdays and we switch every week",
+   "superseded": false,
+   "id": "d1"
+  },
+  {
+   "quote": "let's do the whiteboard",
+   "ts": "1:21",
+   "speaker": "Speaker 1",
+   "clause": "c16",
+   "decision": "let's do the whiteboard",
+   "superseded": false,
+   "id": "d2"
+  }
+ ],
+ "questions": [
+  {
+   "quote": "should we get a cleaning schedule for the bathroom too or is that overkill",
+   "ts": "0:58",
+   "speaker": "Speaker 1",
+   "clause": "c12",
+   "question": "should we get a cleaning schedule for the bathroom too or is that overkill?",
+   "id": "q1"
+  }
+ ],
+ "ideas": [
+  {
+   "quote": "what if we just put a whiteboard on the fridge for chores, I have an old one",
+   "ts": "1:15",
+   "speaker": "Speaker 2",
+   "clause": "c15",
+   "idea": "what if we just put a whiteboard on the fridge for chores, I have an old one",
+   "id": "i1"
+  }
+ ],
+ "corrections": [
+  {
+   "kind": "number",
+   "old": "60",
+   "new": "66",
+   "old_value": "60",
+   "new_value": "66",
+   "marker": "wait no",
+   "said": "the internet bill was 60 so 30 each ... wait no it was 66 with the late fee so 33 each, and",
+   "ts": "0:31",
+   "speaker": "Speaker 2",
+   "across": [
+    "c5",
+    "c6"
+   ],
+   "id": "x1"
+  },
+  {
+   "kind": "money",
+   "old": "30 each",
+   "new": "33 each",
+   "old_value": "30",
+   "new_value": "33",
+   "marker": "wait no",
+   "said": "the internet bill was 60 so 30 each ... wait no it was 66 with the late fee so 33 each, and",
+   "ts": "0:31",
+   "speaker": "Speaker 2",
+   "across": [
+    "c5",
+    "c6"
+   ],
+   "id": "x2"
+  }
+ ],
+ "people": [],
+ "other_names": [],
+ "numbers": [
+  {
+   "kind": "date",
+   "text": "Sunday",
+   "ts": "0:14",
+   "clause": "c3",
+   "date": "2027-01-17",
+   "label": "Sun Jan 17"
+  },
+  {
+   "kind": "date",
+   "text": "this week",
+   "ts": "0:14",
+   "clause": "c3",
+   "date": "2027-01-17",
+   "label": "Sun Jan 17"
+  },
+  {
+   "kind": "date",
+   "text": "tonight",
+   "ts": "0:22",
+   "clause": "c4",
+   "date": "2027-01-11",
+   "label": "Mon Jan 11"
+  },
+  {
+   "kind": "number",
+   "text": "60",
+   "ts": "0:26",
+   "clause": "c5",
+   "value": "60"
+  },
+  {
+   "kind": "money",
+   "text": "30 each",
+   "ts": "0:26",
+   "clause": "c5",
+   "value": "30"
+  },
+  {
+   "kind": "number",
+   "text": "66",
+   "ts": "0:31",
+   "clause": "c6",
+   "value": "66"
+  },
+  {
+   "kind": "money",
+   "text": "33 each",
+   "ts": "0:31",
+   "clause": "c6",
+   "value": "33"
+  },
+  {
+   "kind": "date",
+   "text": "Friday",
+   "ts": "0:31",
+   "clause": "c7",
+   "date": "2027-01-15",
+   "label": "Fri Jan 15"
+  },
+  {
+   "kind": "date",
+   "text": "tomorrow",
+   "ts": "0:39",
+   "clause": "c8",
+   "date": "2027-01-12",
+   "label": "Tue Jan 12"
+  },
+  {
+   "kind": "date",
+   "text": "Thursday",
+   "ts": "0:43",
+   "clause": "c9",
+   "date": "2027-01-14",
+   "label": "Thu Jan 14"
+  },
+  {
+   "kind": "date",
+   "text": "this week",
+   "ts": "0:48",
+   "clause": "c10",
+   "date": "2027-01-17",
+   "label": "Sun Jan 17"
+  }
+ ],
+ "dictated_messages": [
+  {
+   "to": "the landlord",
+   "channel": "email",
+   "points": "it's been broken since Sunday and we need someone to come out this week",
+   "quote": "can you email the landlord about the heater and say it's been broken since Sunday and we need someone to come out this week",
+   "ts": "0:14",
+   "speaker": "Speaker 1"
+  }
+ ],
+ "sensitive": [
+  {
+   "topic": "health",
+   "whose": "someone else's",
+   "clause": "c9",
+   "quote": "I can't do trash Thursday I have a dentist thing",
+   "ts": "0:43",
+   "speaker": "Speaker 2"
+  },
+  {
+   "topic": "money",
+   "whose": "someone else's",
+   "clause": "c13",
+   "quote": "my sister's behind on her rent again so I might be tight this month, can we not buy anything new right now",
+   "ts": "1:04",
+   "speaker": "Speaker 2"
+  }
+ ],
+ "warnings": []
+}
