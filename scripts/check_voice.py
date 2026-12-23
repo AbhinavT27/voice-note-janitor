@@ -159,6 +159,8 @@ def numkey(s):
 
 def check(text, d, draft=False):
     probs = []
+    # the closing "📎 Saved: .voice/todos.ics ..." line names the export files; its paths and counts aren't claims about the note
+    text = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("📎"))
     secs, order = split_sections(text)
     clean_n = norm(d["clean"])
     for e in REQUIRED:

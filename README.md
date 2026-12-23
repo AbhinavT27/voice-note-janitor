@@ -58,6 +58,7 @@ It can't listen to audio files. Give it the text your phone already made.
 - **💡 Ideas worth keeping:** the "what if we..." bits that usually get lost.
 - **✉️ Clean draft:** only if you ask. The message you dictated, in your voice, marked as a draft.
 - **🔁 What changed mid-note:** every correction, old → new, with when you said it.
+- **📎 Files you keep:** `.voice/todos.ics` (every to-do with a date, ready to import into your calendar) and `.voice/todos.csv` (all to-dos: task, who, when, the quote).
 
 ## Examples
 
@@ -84,7 +85,8 @@ python3 scripts/check_voice.py reply.md --notes .voice/notes.json
 ```
 SKILL.md                         the skill (instructions Claude follows)
 scripts/janitor.py               sweeps fillers, splits run-ons, resolves "no wait" corrections, pulls out tasks
-                                 (owner, due date, duplicates), decisions, questions, ideas, people and numbers
+                                 (owner, due date, duplicates), decisions, questions, ideas, people and numbers;
+                                 writes .voice/todos.ics + .voice/todos.csv
 scripts/check_voice.py           checks a reply against the sweep
 references/cues.md               the word lists: fillers, correction markers, task/decision/question/idea cues
 references/guardrails.md         what it will and won't do with your words

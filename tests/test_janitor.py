@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -33,10 +34,25 @@ class TestSweep(unittest.TestCase):
         self.assertNotIn("but like", d["clean"].lower())
         self.assertNotIn("um", d["clean"].lower().split())
 
-    def test_like_before_number_means_about(self):
+    def test_like_before_number_keeps_their_words(self):
+        # recorded-run bug: "like five" came out as "about five". Hedges and numbers stay exactly as said.
         d = sweep("the budget is like 40 bucks and I need to talk to like five students this week")
-        self.assertIn("about 40 bucks", d["clean"])
-        self.assertIn("about five students", d["clean"])
+        self.assertIn("like 40 bucks", d["clean"])
+        self.assertIn("like five students", d["clean"])
+        self.assertNotIn("about", d["clean"].lower())
+        self.assertNotIn("like", d["stats"]["fillers_removed"])
+        t = next(t for t in d["tasks"] if "students" in t["task"])
+        self.assertIn("like five students", t["quote"])
+        d2 = sweep("okay so we're going with like five tables for the fair and we decided on like 7:30 for setup")
+        self.assertTrue(any("like five tables" in x["decision"] for x in d2["decisions"]), d2["decisions"])
+        self.assertIn("like 7:30", d2["clean"])
+        self.assertIn("I'd like 5 copies", sweep("so um I'd like 5 copies of the flyer by Friday okay")["clean"])
+
+    def test_corrected_hedged_number_keeps_only_the_new_value(self):
+        d = sweep("it's gonna be like eight people no wait ten if Theo brings his roommates")
+        self.assertIn(("count", "eight people", "ten people"), fixes(d))
+        self.assertIn("ten people", d["clean"])
+        self.assertNotIn("eight", d["clean"])
 
     def test_you_know_kept_when_it_means_something(self):
         d = sweep("it was you know kind of loud but do you know the place on Main Street I think we should go there")
@@ -320,6 +336,102 @@ class TestRecordedRuns(unittest.TestCase):
             d = json.loads(notes.read_text())
             probs = check_voice.check(r.read_text(), d, draft="draft" in r.stem)
             self.assertEqual(probs, [], f"{r.name}: {probs}")
+
+
+class TestLowercaseNames(unittest.TestCase):
+    def test_lowercase_names_in_owner_positions(self):
+        # recorded-run bug: "tell priya ..." / "ask marcus ..." weren't recognized as people
+        d = sweep("okay so tell priya to send the deck by friday and ask marcus about the budget. priya will book the room tomorrow. "
+                  "marcus can grab the snacks. have jordan print the flyers")
+        owners = {t["task"]: t["owner"] for t in d["tasks"]}
+        self.assertEqual(owners.get("book the room tomorrow"), "Priya")
+        self.assertEqual(owners.get("grab the snacks"), "Marcus")
+        self.assertEqual(owners.get("print the flyers"), "Jordan")
+        self.assertTrue(any(t["task"].startswith("tell Priya to send the deck") and t["owner"] == "you" for t in d["tasks"]))
+        self.assertEqual({p["name"] for p in d["people"]}, {"Priya", "Marcus", "Jordan"})
+        self.assertIn("Tell Priya to send the deck", d["clean"])
+
+    def test_ordinary_words_never_become_names(self):
+        d = sweep("we need to text everyone and ask around and tell the landlord. the store will close at 9 and dinner will be at 7. "
+                  "I have to finish the essay and have fun. ask reception about parking. remind me to email support")
+        self.assertEqual(d["people"], [])
+        self.assertFalse(any(t["owner"] not in ("you", "we", "unassigned") for t in d["tasks"]), d["tasks"])
+        for w in ("Everyone", "Around", "Store", "Dinner", "Fun", "Reception", "Support"):
+            self.assertNotIn(w, d["clean"].replace("Everyone", "everyone") if w != "Everyone" else d["clean"])
+        self.assertIn("text everyone", d["clean"])
+        # "ask coach" is a role, and "the coach" elsewhere proves it: no name
+        d2 = sweep("ask coach about the schedule because the coach changed it again okay")
+        self.assertEqual(d2["people"], [])
+
+    def test_known_names_from_capitals_and_me(self):
+        d = sweep("Dev said the bakery is good. so dev will order the cake and I'll text him tonight")
+        self.assertTrue(any(t["owner"] == "Dev" and "order the cake" in t["task"] for t in d["tasks"]), d["tasks"])
+        d2 = janitor.sweep("so abhi will email the professor tomorrow and I need to call mom", NOW, me="Abhi")
+        t = next(t for t in d2["tasks"] if "professor" in t["task"])
+        self.assertEqual((t["owner"], t["mine"]), ("Abhi", True))
+        self.assertFalse(any("Mom" in t["task"] for t in d2["tasks"]))
+
+    def test_name_that_is_a_common_word_stays_lowercase(self):
+        d = sweep("ask Will about the slides. I will send the deck tomorrow and we can print it")
+        self.assertIn("I will send the deck", d["clean"])
+        self.assertNotIn("We Can", d["clean"])
+
+
+class TestExports(unittest.TestCase):
+    def demo(self, tmp):
+        out = tmp / "notes.json"
+        r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "janitor.py"), "--demo", "--out", str(out)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r, json.loads(out.read_text())
+
+    def test_demo_writes_ics_and_csv(self):
+        import csv, io, tempfile
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            r, d = self.demo(tmp)
+            self.assertTrue(r.stdout.strip().splitlines()[-1].startswith("Export: "))
+            raw = (tmp / "todos.ics").read_bytes()
+            self.assertTrue(raw.startswith(b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\n") and raw.endswith(b"END:VCALENDAR\r\n"))
+            self.assertNotIn(b"\n", raw.replace(b"\r\n", b""))
+            self.assertTrue(all(len(l) <= 75 for l in raw.split(b"\r\n")))
+            ics = raw.decode().replace("\r\n ", "")
+            live = [t for t in d["tasks"] if not t["duplicate_of"]]
+            dated = [t for t in live if t.get("due")]
+            self.assertEqual(ics.count("BEGIN:VEVENT"), len(dated))
+            self.assertEqual(len(dated), 2)
+            self.assertIn("DTSTART;VALUE=DATE:20270112", ics)  # book the table: tomorrow
+            self.assertIn("DTSTART;VALUE=DATE:20270114", ics)  # the cake: by Thursday
+            self.assertIn("DTSTAMP:20270111T000000Z", ics)
+            self.assertEqual(len(set(re.findall(r"UID:(\S+)", ics))), len(dated))
+            rows = list(csv.DictReader(io.StringIO((tmp / "todos.csv").read_text(encoding="utf-8"))))
+            self.assertEqual(len(rows), len(live))
+            for row, t in zip(rows, live):
+                self.assertEqual((row["task"], row["owner"], row["due"], row["source quote"]), (t["task"], t["owner"], t.get("due") or "", t["quote"]))
+
+    def test_timed_todo_and_undated_left_out(self):
+        import tempfile
+        d = sweep("I need to call the venue tomorrow at 3pm and I need to buy tape and remind me to text Sam on Friday at 7")
+        with tempfile.TemporaryDirectory() as td:
+            ics, _ = janitor.write_exports(d, td)
+            text = ics.read_bytes().decode().replace("\r\n ", "")
+        self.assertIn("DTSTART:20270112T150000", text)
+        self.assertIn("DTEND:20270112T160000", text)
+        self.assertIn("DTSTART:20270115T190000", text)  # "at 7" with no am/pm: evening
+        self.assertEqual(text.count("BEGIN:VEVENT"), 2)  # "buy tape" has no date
+        self.assertNotIn("tape", text)
+
+    def test_clock_time(self):
+        self.assertEqual(janitor.clock_time("at 7:30"), (19, 30))
+        self.assertEqual(janitor.clock_time("9am"), (9, 0))
+        self.assertEqual(janitor.clock_time("12 pm"), (12, 0))
+        self.assertEqual(janitor.clock_time("noon"), (12, 0))
+        self.assertEqual(janitor.clock_time("at ten thirty"), (10, 30))
+        self.assertIsNone(janitor.clock_time("midnight"))
+
+    def test_checker_allows_saved_line(self):
+        d = sample("birthday-dinner-walk")
+        text = GOOD + "\n📎 Saved: .voice/todos.ics (3 dated to-dos as calendar events) and .voice/todos.csv (every to-do).\n"
+        self.assertEqual(check_voice.check(text, d), [])
 
 
 if __name__ == "__main__":

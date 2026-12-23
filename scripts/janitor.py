@@ -15,6 +15,9 @@ Writes .voice/notes.json (or --out) and prints a short digest. Every item keeps 
 everything comes from the words in the note. It does not listen to audio.
 """
 import argparse
+import csv
+import datetime as _dt
+import hashlib
 import json
 import re
 import sys
@@ -322,7 +325,8 @@ LIKE_FILLER_NEXT = {"actually", "really", "just", "so", "literally", "totally", 
 
 
 def strip_like(text, stats):
-    """Drop filler 'like'; keep the verb ('I like the blue one') and comparisons ('looks like rain'); 'like 40' -> 'about 40'."""
+    """Drop filler 'like'; keep the verb ('I like the blue one'), comparisons ('looks like rain') and the hedge before a number
+    ('like 40 bucks' stays as said: rewording it to 'about 40' would change their words)."""
     out, toks = [], text.split(" ")
     for i, t in enumerate(toks):
         if t.lower().strip(",.") != "like":
@@ -332,8 +336,9 @@ def strip_like(text, stats):
         comma_before = bool(out) and out[-1].endswith(",")
         rest = " ".join(toks[i + 1:])
         nxt = re.sub(r"[^\w']", "", toks[i + 1].lower()) if i + 1 < len(toks) else ""
-        if NUM_START.match(rest) and (prev not in LIKE_PRONOUN_MODAL or comma_before):
-            out.append("about" + ("," if t.endswith(",") else ""))
+        if NUM_START.match(rest):
+            out.append(t)  # "like five" is the speaker's hedge: keep their exact words, never reword a number
+            continue
         elif not comma_before and not t.endswith(",") and nxt not in LIKE_FILLER_NEXT and nxt and (prev in LIKE_VERB_PREV or prev in LIKE_KEEP_PREV):
             out.append(t)
             continue
@@ -531,8 +536,8 @@ def apply_pairs(a, pairs):
         s_, e_ = (old["core_start"], old["core_end"]) if _bare(old, new) else (old["start"], old["end"])
         fulls[i] = full_text(old, new)
         head = fixed[:s_]
-        if head.lower().endswith("about ") and s_ == old["start"]:
-            head = head[:-6]
+        if head.lower().endswith(("about ", "like ")) and s_ == old["start"]:
+            head = head[:-6] if head.lower().endswith("about ") else head[:-5]
         fixed = head + new["text"] + fixed[e_:]
     return fixed, fulls
 
@@ -637,8 +642,9 @@ TASK_CONTRACT = re.compile(r"\b(?P<who>i|we|you)'ll\s+(?P<rest>.+)", re.I)
 TASK_NAME = re.compile(r"\b(?P<who>[A-Z][a-z][\w'-]*)(?:'s)? (?:also |really |still )?(?P<cue>needs to|has to|should|will|is going to|is gonna|'s gonna|can)\s+(?P<rest>.+)")
 TASK_OTHER = re.compile(r"\b(?P<cue>remind me to|remind me|don't let me forget to|don't let me forget|don't forget to|don't forget|note to self|make sure to|make sure|(?:can|could|would|will) you|(?:someone|somebody) (?:needs|has) to)\b[:,]?\s*(?P<rest>.+)", re.I)
 TASK_NEED = re.compile(r"^(?P<who>i|we) need (?!to\b)(?P<rest>.+)", re.I)
+TASK_HAVE = re.compile(r"^(?:(?:can you|let's|i'll|we'll|i should|we should|i'm gonna|gonna|maybe)\s+)?have (?P<who>[A-Z][a-z][\w'-]*) (?P<rest>(?:send|book|call|email|text|bring|grab|pick|order|buy|check|confirm|do|make|get|handle|look|set|write|print|pay|reply|draft|update|finish|review|take|share|schedule|cancel|drive|clean|find|fix|move|plan|start|submit|sign|ask|tell|invite|reserve|cover|bake|cook|help|come|go|meet)\b.+)", re.I)
 TASK_PASSIVE = re.compile(r"^(?P<rest>the \w+ (?:has|needs) to be .+)", re.I)
-IMPERATIVE = re.compile(r"^(?:ask|text|call|email|e-mail|book|buy|order|grab|pick up|send|tell|check|confirm|remember to|look up|set up|schedule|pay|reply to|message|dm|find|print|bring|cancel|return|finish|submit|sign up|clean|write|venmo|invite|reserve|get)\b", re.I)
+IMPERATIVE = re.compile(r"^(?:ask|text|call|email|e-mail|remind|ping|book|buy|order|grab|pick up|send|tell|check|confirm|remember to|look up|set up|schedule|pay|reply to|message|dm|find|print|bring|cancel|return|finish|submit|sign up|clean|write|venmo|invite|reserve|get)\b", re.I)
 STOPPERS = re.compile(r"\s(?:and (?:also |plus )?(?:we|i) (?:need|have|should|gotta)|also|plus|and say|saying|and tell (?:him|her|them)|because|cause|'cause|cuz|but|since|so that|which|i keep|i guess|i think|anyway|he said|she said|they said|and then|lol|haha)\b.*$", re.I)
 THIN_TASK = re.compile(r"^(?:do|handle|take care of|deal with|grab|get|sort|send) (?:it|that|this)\b|^on it\b", re.I)
 THIN_QUESTION_TASK = re.compile(r"^(?:figure (?:that|it|this) out|work (?:that|it) out|sort (?:that|it) out|decide|think about (?:it|that))\b", re.I)
@@ -678,6 +684,97 @@ def task_body(rest):
     rest = STOPPERS.sub("", rest).strip(" ,")
     words = rest.split()
     return " ".join(words[:16]).rstrip(" ,"), len(words) > 16
+
+
+# ---------------------------------------------------------------- lowercase names
+
+# Transcripts often write names in lowercase ("tell priya to send the deck"). A lowercase word counts as a name only when it
+# sits where a person goes (after tell/ask/remind/ping/email/text/have, or before will/can/needs to) and passes this guard,
+# or when it's a name the note already wrote with a capital, a speaker label, or --me. Ordinary words never become names.
+NAME_GUARD = STOP | set(WEEKDAYS) | set(MONTHS) | set(NUMWORD_VAL) | set("""
+everyone everybody someone somebody anyone anybody nobody people person guys folks team group crew class everything something
+anything nothing back around again later soon now first next last quickly real please maybe too both all each every other others
+mom mum dad mama papa parents family sister brother sis bro roommate roommates landlord boss manager prof professor teacher tutor
+coach doctor dentist neighbor neighbors friend friends kids kid wife husband partner girlfriend boyfriend grandma grandpa aunt uncle
+cousin baby support customer customers client clients venue restaurant bakery store shop office hr it its list chat thread email
+emails text texts address link file files deck doc docs invite reminder receipt fun time lunch dinner breakfast plans money enough
+today tonight tomorrow morning afternoon evening night week weekend month year off up down over through in on out whether if
+about for with without them themselves himself herself yourself myself ourselves him her us me you they he she we i who whoever
+yes yeah nope sure thanks thank sorry hey hi hello bye already still even only also just really like
+reception security admin facilities maintenance staff legal finance sales marketing ops management advisor counselor
+nurse pharmacy bank insurance school work home campus uber lyft delivery front desk tech help
+""".split())
+ACTION_VERBS = set("""send book call email text bring grab pick order buy check confirm do make get handle look set write print pay
+reply draft update finish review take share schedule cancel drive clean find fix move plan start submit sign ask tell invite reserve
+cover bake cook help come go meet""".split())
+LOWER_AFTER_VERB = re.compile(r"\b(?P<verb>tell|ask|remind|ping|email|e-mail|text|have)\s+(?P<name>[a-z][a-z'-]{1,19})\b(?P<after>[^.?!]{0,30})", re.I)
+LOWER_BEFORE_MODAL = re.compile(r"(?:^|(?<=\band )|(?<=\bso )|(?<=\bthen )|(?<=, ))(?P<name>[a-z][a-z-]{1,19})(?='s gonna\b|\s(?:will|can|could|needs to|has to|should|is gonna|is going to|said|says|wants)\b)")
+AFTER_OK = re.compile(r"^(?:\s*$|[,;]|\s+(?:to|if|whether|about|that|for|when|what|where|how|why|the|and|so|back|again|tonight|tomorrow|today|by|before|after|on|at)\b)", re.I)
+PERSON_SLOT = re.compile(r"\b(?:tell|ask|remind|ping|email|e-mail|text|have|call|invite|message|dm|thank|meet|with|told|asked|from)\s+$", re.I)
+
+
+def _cap(w):
+    return w[:1].upper() + w[1:]
+
+
+def lowercase_names(clauses, speakers, me):
+    """-> {lowercase: Canonical} names found in owner positions. Rewrites those spots in the clauses with a capital."""
+    known = {}
+    for sp in speakers:
+        if not re.match(r"(?:Speaker\s*\d+|S\d+)$", sp):
+            known[sp.split()[0].lower()] = sp.split()[0]
+    if me and not re.match(r"(?:Speaker\s*\d+|S\d+)$", me, re.I):
+        known[me.split()[0].lower()] = _cap(me.split()[0])
+    for c in clauses:
+        for m in NAME_TOKEN.finditer(c["text"]):
+            first = m.group(1).split()[0]
+            starts_person = re.match(r"\s(?:said|says|told|asked|will|can|could|needs to|has to|should|is gonna|wants|knows|thinks)\b", c["text"][m.end(1):])
+            if (m.start() > 0 or starts_person) and first.lower() not in NAME_GUARD:
+                known.setdefault(first.lower(), first)
+    flat = " ".join(c["text"] for c in clauses).lower()
+
+    def common_noun(w):  # "the reception", "my coach": used as a thing somewhere in the note
+        return re.search(rf"\b(?:the|a|an|my|your|our|their|his|her|this|that|some|any)\s+{re.escape(w)}\b", flat) is not None
+
+    found = {}
+    for c in clauses:
+        for m in LOWER_AFTER_VERB.finditer(c["text"]):
+            w = m.group("name")
+            if not w.islower() or w in NAME_GUARD or w.endswith("'s") or common_noun(w):
+                continue
+            nxt = re.match(r"\s+([a-z']+)", m.group("after"))
+            if m.group("verb").lower() == "have":
+                ok = bool(nxt) and nxt.group(1) in ACTION_VERBS
+            else:
+                ok = w in known or bool(AFTER_OK.match(m.group("after")))
+            if ok:
+                found[w] = known.get(w, _cap(w))
+    for c in clauses:
+        for m in LOWER_BEFORE_MODAL.finditer(c["text"]):
+            w = m.group("name")
+            if w in known and w not in NAME_GUARD and not common_noun(w):
+                found[w] = known[w]
+    found.update({k: v for k, v in known.items() if k in found})
+    known_all = {**{k: v for k, v in known.items() if k not in NAME_GUARD}, **found}
+    if not known_all:
+        return {}
+
+    def fix(text):
+        def one(m):
+            w = m.group(0)
+            if w not in known_all:
+                return w
+            before, after = text[:m.start()], text[m.end():]
+            if w in found and (PERSON_SLOT.search(before) or re.match(r"(?:'s gonna\b|\s(?:will|can|could|needs to|has to|should|is gonna|is going to|said|says|wants)\b)", after)):
+                return known_all[w]
+            if w not in found and PERSON_SLOT.search(before) and re.match(r"^(?:'s)?(?:\s|$|[,.?!])", after):
+                return known_all[w]
+            return w
+        return re.sub(r"\b[a-z][a-z-]{1,19}\b", one, text)
+
+    for c in clauses:
+        c["text"], c["raw"] = fix(c["text"]), fix(c["raw"])
+    return found
 
 
 # ---------------------------------------------------------------- main pass
@@ -721,6 +818,7 @@ def sweep(text, now=None, me=None, title=None, source=None):
                 pass
     if not clauses:
         raise JanitorError("after sweeping out the fillers, nothing was left. Is this the whole transcript?")
+    lower_names = lowercase_names(clauses, speakers, me)
 
     # cross-clause corrections: "actually make it ten" right after "book for eight people"
     for i, c in enumerate(clauses):
@@ -806,7 +904,7 @@ def sweep(text, now=None, me=None, title=None, source=None):
             kind = "question"
         elif DECISION.search(tl) or DECISION.search(c.get("raw", "").lower()):
             kind = "decision"
-        elif TASK_OTHER.search(t) or TASK_NEED.match(t) or TASK_PRON.search(t) or TASK_CONTRACT.search(t) or TASK_PASSIVE.match(t) or IMPERATIVE.match(t) or TASK_NAME.search(t):
+        elif TASK_HAVE.match(t) or TASK_OTHER.search(t) or TASK_NEED.match(t) or TASK_PRON.search(t) or TASK_CONTRACT.search(t) or TASK_PASSIVE.match(t) or IMPERATIVE.match(t) or TASK_NAME.search(t):
             kind = "task"
         else:
             kind = "note"
@@ -834,6 +932,10 @@ def sweep(text, now=None, me=None, title=None, source=None):
                     who = "unassigned"
                 else:
                     who = "i"
+            if who is None:
+                m = TASK_HAVE.match(t)
+                if m and m.group("who")[0].isupper():
+                    who, rest = m.group("who"), m.group("rest")
             if who is None:
                 m = REQUEST.match(tl)
                 if m:
@@ -939,7 +1041,7 @@ def sweep(text, now=None, me=None, title=None, source=None):
         if multi:
             t["mine"] = None if not me else (t["owner"] == me or t["owner"] in ("both", "everyone"))
         else:
-            t["mine"] = t["owner"] in ("you", "we")
+            t["mine"] = t["owner"] in ("you", "we") or bool(me and t["owner"].lower() == me.split()[0].lower())
     for i, x in enumerate(decisions, 1):
         x["id"] = f"d{i}"
     for i, x in enumerate(questions, 1):
@@ -970,7 +1072,7 @@ def sweep(text, now=None, me=None, title=None, source=None):
     # people and names
     names = {}
     flat = " ".join(c["text"] for c in clauses)
-    person_before = re.compile(r"\b(?:ask|tell|text|call|email|e-mail|invite|message|dm|thank|meet|with|and|for|told|asked)\s+$", re.I)
+    person_before = re.compile(r"\b(?:ask|tell|text|call|email|e-mail|remind|ping|have|invite|message|dm|thank|meet|with|and|for|told|asked)\s+$", re.I)
     person_after = re.compile(r"^(?:'s\b|\s(?:said|says|knows|brings|wants|needs|thinks|has|can|will|is gonna|'s gonna|should|asked|told|might|could|would|and i|brings)\b)", re.I)
     not_names = set(WEEKDAYS) | set(MONTHS) | {"i", "i'm", "i'll", "i'd", "i've", "okay", "ok", "god", "oh", "um", "uh", "yeah", "final",
                                               "first", "second", "third", "fourth", "fifth", "android", "iphone", "api", "speaker"}
@@ -1064,6 +1166,99 @@ def sweep(text, now=None, me=None, title=None, source=None):
     }
 
 
+# ---------- calendar (.ics) export: RFC 5545, stdlib only ----------
+
+def _ics_esc(s):
+    return str(s).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\n").replace("\n", "\\n")
+
+
+def _ics_fold(line):
+    """Fold lines longer than 75 octets (continuation lines start with one space)."""
+    if len(line.encode("utf-8")) <= 75:
+        return line
+    out, cur, size = [], "", 0
+    for ch in line:
+        n = len(ch.encode("utf-8"))
+        if size + n > (75 if not out else 74):
+            out.append(cur)
+            cur, size = "", 0
+        cur += ch
+        size += n
+    out.append(cur)
+    return "\r\n ".join(out)
+
+
+def write_ics(path, events, skill, stamp):
+    """events: [{summary, start (date or datetime), end?, description?, rrule?}]. stamp: the run's date (DTSTAMP)."""
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//AbhinavT27//{skill}//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"]
+    for ev in events:
+        start = ev["start"]
+        key = f"{ev['summary']}|{start.isoformat()}|{ev.get('description', '')}"
+        lines += ["BEGIN:VEVENT", f"UID:{hashlib.sha1(key.encode('utf-8')).hexdigest()[:20]}@{skill}", f"DTSTAMP:{stamp:%Y%m%d}T000000Z"]
+        if isinstance(start, _dt.datetime):
+            end = ev.get("end") or start + timedelta(hours=1)
+            lines += [f"DTSTART:{start:%Y%m%dT%H%M%S}", f"DTEND:{end:%Y%m%dT%H%M%S}"]
+        else:
+            end = ev.get("end") or start + timedelta(days=1)
+            lines += [f"DTSTART;VALUE=DATE:{start:%Y%m%d}", f"DTEND;VALUE=DATE:{end:%Y%m%d}"]
+        lines.append("SUMMARY:" + _ics_esc(ev["summary"]))
+        if ev.get("description"):
+            lines.append("DESCRIPTION:" + _ics_esc(ev["description"]))
+        if ev.get("rrule"):
+            lines.append("RRULE:" + ev["rrule"])
+        lines.append("END:VEVENT")
+    lines.append("END:VCALENDAR")
+    Path(path).write_bytes(("\r\n".join(_ics_fold(l) for l in lines) + "\r\n").encode("utf-8"))
+    return Path(path)
+
+
+def clock_time(text):
+    """'at 7:30' -> (19, 30), '3pm' -> (15, 0), 'noon' -> (12, 0). A bare 1-7 with no am/pm reads as evening. None if unclear."""
+    t = re.sub(r"^(?:at|by|around|until|till|from)\s+", "", (text or "").lower().strip())
+    if t.startswith("noon"):
+        return 12, 0
+    m = re.match(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?", t)
+    if m:
+        h, mi, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").replace(".", "")
+    else:
+        m = re.match(rf"({'|'.join(UNITS[1:13])})(?: (thirty|fifteen|forty[ -]five))?", t)
+        if not m:
+            return None
+        h, mi, ap = UNITS.index(m.group(1)), {"thirty": 30, "fifteen": 15}.get(m.group(2) or "", 45 if m.group(2) else 0), ""
+    if ap == "pm" and h < 12:
+        h += 12
+    elif ap == "am" and h == 12:
+        h = 0
+    elif not ap and 1 <= h <= 7:
+        h += 12
+    return (h, mi) if 0 <= h <= 23 and 0 <= mi <= 59 else None
+
+
+def write_exports(d, folder):
+    """.voice/todos.ics (to-dos with a due date: timed if the note gave a time, else all-day) and .voice/todos.csv (every to-do)."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    live = [t for t in d["tasks"] if not t["duplicate_of"]]
+    events = []
+    for t in live:
+        if not t.get("due"):
+            continue
+        day = date.fromisoformat(t["due"])
+        hm = clock_time(t.get("time"))
+        start = _dt.datetime(day.year, day.month, day.day, *hm) if hm else day
+        who = "" if t["owner"] in ("you", "we") else f" ({t['owner']})"
+        desc = f'Said: "{t["quote"]}"' + (f" at {t['ts']}" if t.get("ts") else "") + f"\nFrom: {d['title']} (Voice Note Janitor)"
+        events.append({"summary": t["task"][:1].upper() + t["task"][1:] + who, "start": start, "description": desc})
+    ics = write_ics(folder / "todos.ics", events, "voice-note-janitor", date.fromisoformat(d["now"]))
+    csv_path = folder / "todos.csv"
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["task", "owner", "due", "time", "source quote", "timestamp"])
+        for t in live:
+            w.writerow([t["task"], t["owner"], t.get("due") or "", t.get("time") or "", t["quote"], t.get("ts") or ""])
+    return ics, csv_path
+
+
 # ---------------------------------------------------------------- digest + CLI
 
 def digest(d):
@@ -1133,6 +1328,9 @@ def main(argv=None):
     out.write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding="utf-8")
     print(digest(d))
     print(f"Saved {out}")
+    ics, csv_path = write_exports(d, out.parent)
+    dated = sum(1 for t in d["tasks"] if not t["duplicate_of"] and t.get("due"))
+    print(f"Export: {ics} ({dated} dated to-do{'s' if dated != 1 else ''} as calendar events), {csv_path} (every to-do)")
     return 0
 
 

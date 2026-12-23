@@ -76,11 +76,13 @@ python3 scripts/check_voice.py reply.md --notes .voice/notes.json
 
 Add `--draft` if they asked for a draft. Fix every failure, then show the reply.
 
+The script also saved `.voice/todos.ics` (to-dos with a date, as calendar events) and `.voice/todos.csv` (every to-do: task, who, when, the quote). End the reply with one line: `📎 Saved: .voice/todos.ics (dated to-dos for your calendar) and .voice/todos.csv (all to-dos).`
+
 ## 4. Follow-ups
 
 - **"Make it a checklist" / "just the tasks":** the 📋 rows as `- [ ]` lines, keeping who and when.
 - **"Draft the email/text to X":** add the ✉️ section from the note's facts only. Ask once for anything the message needs that the note doesn't say (a date, a name). Never send it; you don't have that job.
-- **"Put these in my calendar / reminders":** list the dated tasks with their dates so they can add them. Don't add events or set reminders yourself unless they confirm each one.
+- **"Put these in my calendar / reminders":** point them to `.voice/todos.ics` (open it to import the dated to-dos) and list the dated tasks with their dates. Don't add events or set reminders yourself unless they confirm each one.
 - **"What did I say about X?":** quote the clauses about X from the cleaned transcript, with timestamps.
 
 ## 5. Guardrails
@@ -90,4 +92,4 @@ Add `--draft` if they asked for a draft. Fix every failure, then show the reply.
 - **Sensitive things get a few words, not a paragraph.** Health, money trouble, family or legal matters, especially other people's (`sensitive` in the JSON): mention only what the task needs ("Speaker 2 can't do Thursday"), don't quote it in full, don't expand on it.
 - **It drafts, it never sends.** Don't send, post, email or text anything, and never say you did.
 - **Corrections win.** Use the later value everywhere outside 🔁.
-- Keep their words and names. Don't rename "Casa Lumen" to "the restaurant" or tidy their slang out of a draft in their voice.
+- Keep their words and numbers exactly: "like five" stays "like five", never "about five". Keep their names. Don't rename "Casa Lumen" to "the restaurant" or tidy their slang out of a draft in their voice.
